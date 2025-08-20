@@ -1,0 +1,87 @@
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import { Link } from "react-router-dom";
+import Header from "../components/Header";
+import Sidebar from "../components/Sidebar";
+import Footer from "../components/Footer";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+const API_BASE_URL = "http://localhost:8080/api/customers";
+
+const ManageCustomers = () => {
+    const [customers, setCustomers] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        fetchCustomers();
+    }, []);
+
+    const fetchCustomers = async () => {
+        try {
+            const response = await axios.get(API_BASE_URL);
+            setCustomers(response.data);
+            setLoading(false);
+        } catch (error) {
+            console.error("Error fetching customers:", error);
+            toast.error("Failed to fetch customers");
+        }
+    };
+
+    const deleteCustomer = async (id) => {
+        try {
+            await axios.delete(`${API_BASE_URL}/${id}`);
+            toast.success("Customer deleted successfully");
+            fetchCustomers();
+        } catch (error) {
+            console.error("Error deleting customer:", error);
+            toast.error("Failed to delete customer");
+        }
+    };
+
+    return (
+        <div>
+            <Header />
+            <Sidebar />
+            <div className="container">
+                <h2>Manage Customers</h2>
+                <Link to="/add-customer" className="btn btn-primary mb-3">Add New Customer</Link>
+                {loading ? (
+                    <p>Loading...</p>
+                ) : (
+                    <table className="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {customers.map(customer => (
+                                <tr key={customer.id}>
+                                    <td>{customer.name}</td>
+                                    <td>{customer.email}</td>
+                                    <td>{customer.phone}</td>
+                                    <td>{customer.address}</td>
+                                    <td>{customer.status}</td>
+                                    <td>
+                                        <Link to={`/edit-customer/${customer.id}`} className="btn btn-warning">Edit</Link>
+                                        <button onClick={() => deleteCustomer(customer.id)} className="btn btn-danger">Delete</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
+                <ToastContainer />
+            </div>
+            <Footer />
+        </div>
+    );
+};
+
+export default ManageCustomers;
